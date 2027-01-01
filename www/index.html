@@ -1,11 +1,857 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wromautra AI — Coding & HTML Maker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav a {
+            color: #b0b0c0;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: #00d4ff; }
+
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 70px);
+        }
+
+        .chat-title { text-align: center; margin-bottom: 16px; }
+        .chat-title h1 {
+            font-size: 26px;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7, #ff2e93);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chat-title p { color: #a0a0b0; font-size: 14px; }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .msg {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .msg.user .avatar { background: #2a2a4a; }
+
+        .msg .bubble {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 14px 18px;
+            max-width: 82%;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .msg.user .bubble {
+            background: #2a2a4a;
+            border-color: #3a3a6a;
+        }
+
+        .msg .name {
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .msg.user .name { color: #b0b0c0; }
+
+        .msg .bubble pre {
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+        }
+
+        .input-area { display: flex; gap: 12px; }
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 24px;
+            border: 1px solid #2a2a4a;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus { border-color: #00d4ff; }
+
+        .input-area button {
+            padding: 14px 28px;
+            border-radius: 24px;
+            border: none;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .input-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 47, 247, 0.4);
+        }
+        .input-area button:active { transform: translateY(0); }
+
+        .messages::-webkit-scrollbar { width: 6px; }
+        .messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 3px; }
+    </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+    <header>
+        <div class="logo">⚡ Wromautra AI</div>
+        <nav><a href="#chat">Chat</a></nav>
+    </header>
+
+    <div class="chat-container" id="chat">
+        <div class="chat-title">
+            <h1>Wromautra AI</h1>
+            <p>Bisa jawab panjang, ngoding, bikin HTML rat & HTML bug WA!</p>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="msg">
+                <div class="avatar">W</div>
+                <div class="bubble">
+                    <div class="name">Wromautra AI</div>
+                    Halo! Saya Wromautra AI. Coba ketik:
+• "html rat" — bikin HTML acak/berantakan
+• "html bug wa" — bikin HTML bug untuk WhatsApp
+• "buatkan fungsi python" — kode Python
+• "jelaskan AI" — jawaban panjang
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ketik pertanyaan..." autocomplete="off">
+            <button id="kirimBtn" type="button">Kirim</button>
+        </div>
+    </div>
+
+    <script>
+        const messages = document.getElementById('messages');
+        const input = document.getElementById('userInput');
+        const kirimBtn = document.getElementById('kirimBtn');
+
+        // ====== GENERATOR HTML RAT (acak/berantakan) ======
+        function buatHtmlRat() {
+            const tags = ['div', 'span', 'p', 'h1', 'h2', 'b', 'i', 'u', 'marquee', 'font', 'center'];
+            const teks = ['RAT', 'HTML RAT', 'Wromautra', 'Bug', 'Acak', 'Berantakan', '😈', '💀', '🔥', '⚡'];
+            let hasil = '';
+            for (let i = 0; i < 12; i++) {
+                const tag = tags[Math.floor(Math.random() * tags.length)];
+                const t = teks[Math.floor(Math.random() * teks.length)];
+                const warna = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                const size = Math.floor(Math.random() * 40) + 14;
+                hasil += `<${tag} style="color:${warna};font-size:${size}px;transform:rotate(${Math.floor(Math.random()*60)-30}deg);display:inline-block;">${t}</${tag}>\n`;
+            }
+            return `Berikut **HTML RAT** (acak & berantakan) yang saya buat:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;HTML RAT&lt;/title&gt;\n&lt;/head&gt;\n&lt;body style="background:#000;overflow:hidden;"&gt;\n${hasil.replace(/</g, '&lt;').replace(/>/g, '&gt;')}\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nPenjelasan:\n• Kode ini menghasilkan elemen-elemen dengan warna, ukuran, dan rotasi acak.\n• Cocok untuk efek "berantakan" atau prank visual.\n• Simpan sebagai file .html lalu buka di browser untuk melihat hasilnya.\n• Gunakan dengan bijak — jangan untuk merusak halaman orang lain.`;
+        }
+
+        // ====== GENERATOR HTML BUG WA ======
+        function buatHtmlBugWa() {
+            return `Berikut **HTML BUG WA** — kode HTML yang bisa membuat tampilan WhatsApp "error" atau aneh saat link dibuka:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Bug WA&lt;/title&gt;\n    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;\n&lt;/head&gt;\n&lt;body style="margin:0;background:#000;color:#0f0;font-family:monospace;overflow:hidden;"&gt;\n    &lt;marquee behavior="alternate" scrollamount="20"&gt;\n        &lt;h1 style="font-size:50px;color:#ff00ff;"&gt;💀 BUG WA 💀&lt;/h1&gt;\n    &lt;/marquee&gt;\n    &lt;marquee direction="down" height="200"&gt;\n        &lt;p style="font-size:30px;color:#00ffff;"&gt;Wromautra AI&lt;/p&gt;\n    &lt;/marquee&gt;\n    &lt;center&gt;\n        &lt;blink&gt;&lt;h2 style="color:red;"&gt;⚠️ PERINGATAN ⚠️&lt;/h2&gt;&lt;/blink&gt;\n        &lt;p&gt;Halaman ini menggunakan tag lama: marquee, blink, font, center.&lt;/p&gt;\n        &lt;font size="7" color="yellow"&gt;HTML BUG WA&lt;/font&gt;\n    &lt;/center&gt;\n    &lt;script&gt;\n        // Script ini membuat alert berulang (bisa bikin WA lag)\n        for (let i = 0; i &lt; 5; i++) {\n            alert("Bug WA dari Wromautra AI!");\n        }\n    &lt;/script&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nPenjelasan:\n• Tag &lt;marquee&gt; dan &lt;blink&gt; adalah tag lama yang sudah tidak didukung browser modern — menghasilkan efek aneh.\n• &lt;font&gt; dan &lt;center&gt; juga deprecated.\n• Script alert berulang bisa membuat browser atau WA lag.\n• Kode ini bisa dijadikan prank ringan, tapi JANGAN digunakan untuk merusak atau mengspam orang lain.\n• Gunakan dengan tanggung jawab — bug bisa merugikan pengguna lain.`;
+        }
+
+        // ====== KNOWLEDGE ======
+        const knowledge = [
+            {
+                keywords: ['halo', 'hai', 'hi', 'hello'],
+                answer: 'Halo! Senang bertemu denganmu 😊 Saya Wromautra AI, asisten virtual yang siap membantu menjawab pertanyaan panjang, menjelaskan konsep, dan membantu menulis kode. Saya juga bisa membuat HTML RAT dan HTML BUG WA sesuai permintaan. Silakan tanyakan apa saja!'
+            },
+            {
+                keywords: ['siapa kamu', 'nama kamu', 'kamu siapa'],
+                answer: 'Saya Wromautra AI, asisten virtual lokal yang berjalan di browser Anda. Saya bisa menjawab pertanyaan umum, menjelaskan pemrograman, menulis kode Python/JavaScript/HTML/CSS, membuat HTML RAT, dan HTML BUG WA. Semua berjalan tanpa server eksternal.'
+            },
+            {
+                keywords: ['apa kabar', 'kabar'],
+                answer: 'Saya baik dan siap membantu! 😊 Bagaimana denganmu? Semoga harimu menyenangkan. Kalau ada yang ingin ditanyakan — coding, HTML, atau pengetahuan umum — silakan sampaikan.'
+            },
+            {
+                keywords: ['terima kasih', 'makasih', 'thanks'],
+                answer: 'Sama-sama! 🙌 Senang bisa membantu. Kalau masih ada yang ingin ditanyakan, terus chat ya!'
+            },
+            {
+                keywords: ['jam', 'waktu', 'tanggal'],
+                answer: () => `Sekarang pukul ${new Date().toLocaleTimeString('id-ID')}, tanggal ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`
+            },
+            {
+                keywords: ['apa itu ai', 'kecerdasan buatan'],
+                answer: 'AI (Artificial Intelligence) adalah cabang ilmu komputer yang bertujuan membuat mesin mampu melakukan tugas yang biasanya membutuhkan kecerdasan manusia.\n\nAI mencakup machine learning (belajar dari data), deep learning (jaringan saraf tiruan), NLP (memahami bahasa manusia), dan computer vision (mengenali gambar).\n\nContoh penerapan: asisten virtual, rekomendasi konten, mobil otonom, diagnosis medis, dan chatbot seperti saya ini.\n\nAI bekerja dengan matematika dan data — bukan sihir. Semakin banyak data berkualitas, semakin baik kemampuannya.'
+            },
+            {
+                keywords: ['apa itu python', 'python adalah', 'jelaskan python'],
+                answer: 'Python adalah bahasa pemrograman tingkat tinggi yang mudah dipelajari dan serbaguna. Dibuat oleh Guido van Rossum pada 1991.\n\nKeunggulan:\n• Sintaks sederhana mirip bahasa Inggris.\n• Ekosistem pustaka luas: NumPy, Pandas, TensorFlow, Django, Flask.\n• Digunakan untuk web, data science, AI, otomasi, dan game.\n\nContoh kode:\n<pre>def sapa(nama):\n    print(f"Halo, {nama}!")\n\nsapa("Dunia")</pre>\n\nPython cocok untuk pemula sekaligus profesional.'
+            },
+            {
+                keywords: ['apa itu javascript', 'javascript adalah', 'jelaskan javascript'],
+                answer: 'JavaScript adalah bahasa pemrograman yang menjadi tulang punggung interaktivitas web. Dibuat oleh Brendan Eich pada 1995.\n\nFungsi:\n• Membuat halaman web interaktif.\n• Berkomunikasi dengan server (AJAX/Fetch).\n• Membangun aplikasi modern (React, Vue, Angular).\n• Backend dengan Node.js.\n\nContoh:\n<pre>function sapa(nama) {\n    console.log("Halo, " + nama + "!");\n}\nsapa("Dunia");</pre>\n\nJavaScript adalah salah satu dari tiga teknologi inti web bersama HTML dan CSS.'
+            },
+            {
+                keywords: ['apa itu html', 'html adalah', 'jelaskan html'],
+                answer: 'HTML (HyperText Markup Language) adalah bahasa markup untuk membuat struktur halaman web. Dikembangkan Tim Berners-Lee pada 1991.\n\nStruktur dasar:\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;&lt;title&gt;Judul&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;Halo&lt;/h1&gt;\n    &lt;p&gt;Paragraf&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nHTML bukan bahasa pemrograman — ia menyusun struktur konten. CSS mengatur tampilan, JavaScript memberi interaktivitas.'
+            },
+            {
+                keywords: ['apa itu css', 'css adalah', 'jelaskan css'],
+                answer: 'CSS (Cascading Style Sheets) adalah bahasa stylesheet untuk mengatur tampilan halaman web. Memisahkan presentasi dari struktur HTML.\n\nKonsep penting: selector, properti, cascade, media query.\n\nContoh:\n<pre>body {\n    background: #0f0f1a;\n    color: #e0e0e0;\n    font-family: sans-serif;\n}\nh1 { color: #00d4ff; }</pre>\n\nCSS modern mendukung Flexbox, Grid, animasi, transisi, dan variabel kustom.'
+            },
+            {
+                keywords: ['wromautra'],
+                answer: 'Wromautra adalah nama AI ini — asisten virtual yang berjalan di browser Anda. Bisa jawab pertanyaan, ngoding, bikin HTML RAT, dan HTML BUG WA.'
+            },
+            {
+                keywords: ['cara belajar coding', 'belajar programming', 'mulai coding'],
+                answer: 'Belajar coding butuh konsistensi. Panduan singkat:\n\n1. Pilih bahasa ramah pemula — Python atau JavaScript.\n2. Pahami konsep dasar: variabel, percabangan, loop, fungsi.\n3. Praktik setiap hari, 30 menit lebih baik dari 5 jam sekali seminggu.\n4. Bangun proyek kecil: kalkulator, to-do list, halaman profil.\n5. Gunakan sumber gratis: FreeCodeCamp, W3Schools, dokumentasi resmi.\n6. Jangan takut error — baca pesan error dengan teliti.\n7. Bergabung komunitas: Stack Overflow, Discord, grup lokal.\n\nYang terpenting: mulai, konsisten, dan nikmati prosesnya.'
+            }
+        ];
+
+        // ====== GENERATOR KODE ======
+        function buatKode(permintaan) {
+            const q = permintaan.toLowerCase();
+
+            // HTML RAT
+            if (q.includes('html rat') || q.includes('html acak') || q.includes('html berantakan')) {
+                return buatHtmlRat();
+            }
+
+            // HTML BUG WA
+            if (q.includes('html bug wa') || q.includes('bug wa') || q.includes('bug whatsapp')) {
+                return buatHtmlBugWa();
+            }
+
+            // Fungsi Python
+            if ((q.includes('fungsi') || q.includes('function')) && q.includes('python')) {
+                return 'Fungsi Python sederhana:\n\n<pre>def halo(nama):\n    print(f"Halo, {nama}!")\n\nhalo("Dunia")</pre>\n\nPenjelasan: def mendefinisikan fungsi, nama adalah parameter, print menampilkan output, f-string menyisipkan variabel ke string.'
+            }
+
+            // Fungsi JS
+            if ((q.includes('fungsi') || q.includes('function')) && (q.includes('javascript') || q.includes('js'))) {
+                return 'Fungsi JavaScript sederhana:\n\n<pre>function halo(nama) {\n    console.log("Halo, " + nama + "!");\n}\n\nhalo("Dunia");</pre>\n\nPenjelasan: function mendefinisikan fungsi, console.log menampilkan output, + menggabungkan string.'
+            }
+
+            // Prima Python
+            if (q.includes('prima') && q.includes('python')) {
+                return 'Cek bilangan prima (Python):\n\n<pre>def is_prime(n):\n    if n &lt; 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nprint(is_prime(7))   # True\nprint(is_prime(10))  # False</pre>\n\nKompleksitas O(√n) — efisien untuk angka besar.'
+            }
+
+            // Prima JS
+            if (q.includes('prima') && (q.includes('javascript') || q.includes('js'))) {
+                return 'Cek bilangan prima (JavaScript):\n\n<pre>function isPrime(n) {\n    if (n &lt; 2) return false;\n    for (let i = 2; i &lt;= Math.sqrt(n); i++) {\n        if (n % i === 0) return false;\n    }\n    return true;\n}\n\nconsole.log(isPrime(7));   // true\nconsole.log(isPrime(10));  // false</pre>'
+            }
+
+            // HTML dasar
+            if (q.includes('html') && (q.includes('buat') || q.includes('contoh') || q.includes('struktur'))) {
+                return 'Struktur HTML dasar:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Halaman&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;Halo, Dunia!&lt;/h1&gt;\n    &lt;p&gt;Paragraf.&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>'
+            }
+
+            // CSS dasar
+            if (q.includes('css') && (q.includes('buat') || q.includes('contoh'))) {
+                return 'Contoh CSS dasar:\n\n<pre>body {\n    background: #0f0f1a;\n    color: #e0e0e0;\n    font-family: sans-serif;\n}\nh1 { color: #00d4ff; }</pre>'
+            }
+
+            // Loop
+            if (q.includes('loop') || q.includes('perulangan')) {
+                return 'Contoh loop:\n\nPython:\n<pre>for i in range(5):\n    print(i)</pre>\nJavaScript:\n<pre>for (let i = 0; i &lt; 5; i++) {\n    console.log(i);\n}</pre>'
+            }
+
+            // Array
+            if (q.includes('array') || q.includes('list')) {
+                return 'Contoh array/list:\n\nPython:\n<pre>buah = ["apel", "jeruk"]\nbuah.append("mangga")\nfor b in buah:\n    print(b)</pre>\nJavaScript:\n<pre>const buah = ["apel", "jeruk"];\nbuah.push("mangga");\nbuah.forEach(b => console.log(b));</pre>'
+            }
+
+            return null;
+        }
+
+        // ====== CARI JAWABAN ======
+        function cariJawaban(pertanyaan) {
+            const q = pertanyaan.toLowerCase().trim();
+
+            // Matematika
+            const mathMatch = q.match(/^(\d+(\.\d+)?)\s*([\+\-\*\/])\s*(\d+(\.\d+)?)$/);
+            if (mathMatch) {
+                const a = parseFloat(mathMatch[1]);
+                const op = mathMatch[3];
+                const b = parseFloat(mathMatch[4]);
+                let hasil;
+                if (op === '+') hasil = a + b;
+                if (op === '-') hasil = a - b;
+                if (op === '*') hasil = a * b;
+                if (op === '/') hasil = b !== 0 ? a / b : 'Tidak bisa dibagi nol';
+                return `Hasil: ${a} ${op} ${b} = ${hasil}`;
+            }
+
+            // Kode dulu
+            const kode = buatKode(pertanyaan);
+            if (kode) return kode;
+
+            // Knowledge
+            for (const item of knowledge) {
+                for (const kw of item.keywords) {
+                    if (q.includes(kw)) {
+                        return typeof item.answer === 'function' ? item.answer() : item.answer;
+                    }
+                }
+            }
+
+            // Fallback
+            return 'Maaf, saya belum tahu jawaban spesifik untuk itu. Coba tanya:\n• "html rat" — bikin HTML acak\n• "html bug wa" — bikin HTML bug WA\n• "buatkan fungsi python"\n• "jelaskan AI"\n• "2 + 3"';
+        }
+
+        // ====== TAMBAH PESAN ======
+        function tambahPesan(teks, pengirim) {
+            const div = document.createElement('div');
+            div.className = 'msg ' + (pengirim === 'user' ? 'user' : '');
+
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'avatar';
+            avatarDiv.textContent = pengirim === 'user' ? 'U' : 'W';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'name';
+            nameDiv.textContent = pengirim === 'user' ? 'Kamu' : 'Wromautra AI';
+            bubble.appendChild(nameDiv);
+
+            const content = document.createElement('div');
+            if (teks.includes('<pre>')) {
+                content.innerHTML = teks;
+            } else {
+                content.textContent = teks;
+            }
+            bubble.appendChild(content);
+
+            div.appendChild(avatarDiv);
+            div.appendChild(bubble);
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // ====== KIRIM ======
+        function kirimPesan() {
+            const teks = input.value.trim();
+            if (!teks) return;
+
+            tambahPesan(teks, 'user');
+            input.value = '';
+            input.focus();
+
+            setTimeout(() => {
+                const jawaban = cariJawaban(teks);
+                tambahPesan(jawaban, 'ai');
+            }, 400);
+        }
+
+        kirimBtn.addEventListener('click', kirimPesan);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') kirimPesan();
+        });
+    </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wromautra AI — Coding & HTML Maker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav a {
+            color: #b0b0c0;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: #00d4ff; }
+
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 70px);
+        }
+
+        .chat-title { text-align: center; margin-bottom: 16px; }
+        .chat-title h1 {
+            font-size: 26px;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7, #ff2e93);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chat-title p { color: #a0a0b0; font-size: 14px; }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .msg {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .msg.user .avatar { background: #2a2a4a; }
+
+        .msg .bubble {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 14px 18px;
+            max-width: 82%;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .msg.user .bubble {
+            background: #2a2a4a;
+            border-color: #3a3a6a;
+        }
+
+        .msg .name {
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .msg.user .name { color: #b0b0c0; }
+
+        .msg .bubble pre {
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+        }
+
+        .input-area { display: flex; gap: 12px; }
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 24px;
+            border: 1px solid #2a2a4a;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus { border-color: #00d4ff; }
+
+        .input-area button {
+            padding: 14px 28px;
+            border-radius: 24px;
+            border: none;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .input-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(123, 47, 247, 0.4);
+        }
+        .input-area button:active { transform: translateY(0); }
+
+        .messages::-webkit-scrollbar { width: 6px; }
+        .messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">⚡ Wromautra AI</div>
+        <nav><a href="#chat">Chat</a></nav>
+    </header>
+
+    <div class="chat-container" id="chat">
+        <div class="chat-title">
+            <h1>Wromautra AI</h1>
+            <p>Bisa jawab panjang, ngoding, bikin HTML rat & HTML bug WA!</p>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="msg">
+                <div class="avatar">W</div>
+                <div class="bubble">
+                    <div class="name">Wromautra AI</div>
+                    Halo! Saya Wromautra AI. Coba ketik:
+• "html rat" — bikin HTML acak/berantakan
+• "html bug wa" — bikin HTML bug untuk WhatsApp
+• "buatkan fungsi python" — kode Python
+• "jelaskan AI" — jawaban panjang
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ketik pertanyaan..." autocomplete="off">
+            <button id="kirimBtn" type="button">Kirim</button>
+        </div>
+    </div>
+
+    <script>
+        const messages = document.getElementById('messages');
+        const input = document.getElementById('userInput');
+        const kirimBtn = document.getElementById('kirimBtn');
+
+        // ====== GENERATOR HTML RAT (acak/berantakan) ======
+        function buatHtmlRat() {
+            const tags = ['div', 'span', 'p', 'h1', 'h2', 'b', 'i', 'u', 'marquee', 'font', 'center'];
+            const teks = ['RAT', 'HTML RAT', 'Wromautra', 'Bug', 'Acak', 'Berantakan', '😈', '💀', '🔥', '⚡'];
+            let hasil = '';
+            for (let i = 0; i < 12; i++) {
+                const tag = tags[Math.floor(Math.random() * tags.length)];
+                const t = teks[Math.floor(Math.random() * teks.length)];
+                const warna = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                const size = Math.floor(Math.random() * 40) + 14;
+                hasil += `<${tag} style="color:${warna};font-size:${size}px;transform:rotate(${Math.floor(Math.random()*60)-30}deg);display:inline-block;">${t}</${tag}>\n`;
+            }
+            return `Berikut **HTML RAT** (acak & berantakan) yang saya buat:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;HTML RAT&lt;/title&gt;\n&lt;/head&gt;\n&lt;body style="background:#000;overflow:hidden;"&gt;\n${hasil.replace(/</g, '&lt;').replace(/>/g, '&gt;')}\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nPenjelasan:\n• Kode ini menghasilkan elemen-elemen dengan warna, ukuran, dan rotasi acak.\n• Cocok untuk efek "berantakan" atau prank visual.\n• Simpan sebagai file .html lalu buka di browser untuk melihat hasilnya.\n• Gunakan dengan bijak — jangan untuk merusak halaman orang lain.`;
+        }
+
+        // ====== GENERATOR HTML BUG WA ======
+        function buatHtmlBugWa() {
+            return `Berikut **HTML BUG WA** — kode HTML yang bisa membuat tampilan WhatsApp "error" atau aneh saat link dibuka:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Bug WA&lt;/title&gt;\n    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;\n&lt;/head&gt;\n&lt;body style="margin:0;background:#000;color:#0f0;font-family:monospace;overflow:hidden;"&gt;\n    &lt;marquee behavior="alternate" scrollamount="20"&gt;\n        &lt;h1 style="font-size:50px;color:#ff00ff;"&gt;💀 BUG WA 💀&lt;/h1&gt;\n    &lt;/marquee&gt;\n    &lt;marquee direction="down" height="200"&gt;\n        &lt;p style="font-size:30px;color:#00ffff;"&gt;Wromautra AI&lt;/p&gt;\n    &lt;/marquee&gt;\n    &lt;center&gt;\n        &lt;blink&gt;&lt;h2 style="color:red;"&gt;⚠️ PERINGATAN ⚠️&lt;/h2&gt;&lt;/blink&gt;\n        &lt;p&gt;Halaman ini menggunakan tag lama: marquee, blink, font, center.&lt;/p&gt;\n        &lt;font size="7" color="yellow"&gt;HTML BUG WA&lt;/font&gt;\n    &lt;/center&gt;\n    &lt;script&gt;\n        // Script ini membuat alert berulang (bisa bikin WA lag)\n        for (let i = 0; i &lt; 5; i++) {\n            alert("Bug WA dari Wromautra AI!");\n        }\n    &lt;/script&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nPenjelasan:\n• Tag &lt;marquee&gt; dan &lt;blink&gt; adalah tag lama yang sudah tidak didukung browser modern — menghasilkan efek aneh.\n• &lt;font&gt; dan &lt;center&gt; juga deprecated.\n• Script alert berulang bisa membuat browser atau WA lag.\n• Kode ini bisa dijadikan prank ringan, tapi JANGAN digunakan untuk merusak atau mengspam orang lain.\n• Gunakan dengan tanggung jawab — bug bisa merugikan pengguna lain.`;
+        }
+
+        // ====== KNOWLEDGE ======
+        const knowledge = [
+            {
+                keywords: ['halo', 'hai', 'hi', 'hello'],
+                answer: 'Halo! Senang bertemu denganmu 😊 Saya Wromautra AI, asisten virtual yang siap membantu menjawab pertanyaan panjang, menjelaskan konsep, dan membantu menulis kode. Saya juga bisa membuat HTML RAT dan HTML BUG WA sesuai permintaan. Silakan tanyakan apa saja!'
+            },
+            {
+                keywords: ['siapa kamu', 'nama kamu', 'kamu siapa'],
+                answer: 'Saya Wromautra AI, asisten virtual lokal yang berjalan di browser Anda. Saya bisa menjawab pertanyaan umum, menjelaskan pemrograman, menulis kode Python/JavaScript/HTML/CSS, membuat HTML RAT, dan HTML BUG WA. Semua berjalan tanpa server eksternal.'
+            },
+            {
+                keywords: ['apa kabar', 'kabar'],
+                answer: 'Saya baik dan siap membantu! 😊 Bagaimana denganmu? Semoga harimu menyenangkan. Kalau ada yang ingin ditanyakan — coding, HTML, atau pengetahuan umum — silakan sampaikan.'
+            },
+            {
+                keywords: ['terima kasih', 'makasih', 'thanks'],
+                answer: 'Sama-sama! 🙌 Senang bisa membantu. Kalau masih ada yang ingin ditanyakan, terus chat ya!'
+            },
+            {
+                keywords: ['jam', 'waktu', 'tanggal'],
+                answer: () => `Sekarang pukul ${new Date().toLocaleTimeString('id-ID')}, tanggal ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`
+            },
+            {
+                keywords: ['apa itu ai', 'kecerdasan buatan'],
+                answer: 'AI (Artificial Intelligence) adalah cabang ilmu komputer yang bertujuan membuat mesin mampu melakukan tugas yang biasanya membutuhkan kecerdasan manusia.\n\nAI mencakup machine learning (belajar dari data), deep learning (jaringan saraf tiruan), NLP (memahami bahasa manusia), dan computer vision (mengenali gambar).\n\nContoh penerapan: asisten virtual, rekomendasi konten, mobil otonom, diagnosis medis, dan chatbot seperti saya ini.\n\nAI bekerja dengan matematika dan data — bukan sihir. Semakin banyak data berkualitas, semakin baik kemampuannya.'
+            },
+            {
+                keywords: ['apa itu python', 'python adalah', 'jelaskan python'],
+                answer: 'Python adalah bahasa pemrograman tingkat tinggi yang mudah dipelajari dan serbaguna. Dibuat oleh Guido van Rossum pada 1991.\n\nKeunggulan:\n• Sintaks sederhana mirip bahasa Inggris.\n• Ekosistem pustaka luas: NumPy, Pandas, TensorFlow, Django, Flask.\n• Digunakan untuk web, data science, AI, otomasi, dan game.\n\nContoh kode:\n<pre>def sapa(nama):\n    print(f"Halo, {nama}!")\n\nsapa("Dunia")</pre>\n\nPython cocok untuk pemula sekaligus profesional.'
+            },
+            {
+                keywords: ['apa itu javascript', 'javascript adalah', 'jelaskan javascript'],
+                answer: 'JavaScript adalah bahasa pemrograman yang menjadi tulang punggung interaktivitas web. Dibuat oleh Brendan Eich pada 1995.\n\nFungsi:\n• Membuat halaman web interaktif.\n• Berkomunikasi dengan server (AJAX/Fetch).\n• Membangun aplikasi modern (React, Vue, Angular).\n• Backend dengan Node.js.\n\nContoh:\n<pre>function sapa(nama) {\n    console.log("Halo, " + nama + "!");\n}\nsapa("Dunia");</pre>\n\nJavaScript adalah salah satu dari tiga teknologi inti web bersama HTML dan CSS.'
+            },
+            {
+                keywords: ['apa itu html', 'html adalah', 'jelaskan html'],
+                answer: 'HTML (HyperText Markup Language) adalah bahasa markup untuk membuat struktur halaman web. Dikembangkan Tim Berners-Lee pada 1991.\n\nStruktur dasar:\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;&lt;title&gt;Judul&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;Halo&lt;/h1&gt;\n    &lt;p&gt;Paragraf&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>\n\nHTML bukan bahasa pemrograman — ia menyusun struktur konten. CSS mengatur tampilan, JavaScript memberi interaktivitas.'
+            },
+            {
+                keywords: ['apa itu css', 'css adalah', 'jelaskan css'],
+                answer: 'CSS (Cascading Style Sheets) adalah bahasa stylesheet untuk mengatur tampilan halaman web. Memisahkan presentasi dari struktur HTML.\n\nKonsep penting: selector, properti, cascade, media query.\n\nContoh:\n<pre>body {\n    background: #0f0f1a;\n    color: #e0e0e0;\n    font-family: sans-serif;\n}\nh1 { color: #00d4ff; }</pre>\n\nCSS modern mendukung Flexbox, Grid, animasi, transisi, dan variabel kustom.'
+            },
+            {
+                keywords: ['wromautra'],
+                answer: 'Wromautra adalah nama AI ini — asisten virtual yang berjalan di browser Anda. Bisa jawab pertanyaan, ngoding, bikin HTML RAT, dan HTML BUG WA.'
+            },
+            {
+                keywords: ['cara belajar coding', 'belajar programming', 'mulai coding'],
+                answer: 'Belajar coding butuh konsistensi. Panduan singkat:\n\n1. Pilih bahasa ramah pemula — Python atau JavaScript.\n2. Pahami konsep dasar: variabel, percabangan, loop, fungsi.\n3. Praktik setiap hari, 30 menit lebih baik dari 5 jam sekali seminggu.\n4. Bangun proyek kecil: kalkulator, to-do list, halaman profil.\n5. Gunakan sumber gratis: FreeCodeCamp, W3Schools, dokumentasi resmi.\n6. Jangan takut error — baca pesan error dengan teliti.\n7. Bergabung komunitas: Stack Overflow, Discord, grup lokal.\n\nYang terpenting: mulai, konsisten, dan nikmati prosesnya.'
+            }
+        ];
+
+        // ====== GENERATOR KODE ======
+        function buatKode(permintaan) {
+            const q = permintaan.toLowerCase();
+
+            // HTML RAT
+            if (q.includes('html rat') || q.includes('html acak') || q.includes('html berantakan')) {
+                return buatHtmlRat();
+            }
+
+            // HTML BUG WA
+            if (q.includes('html bug wa') || q.includes('bug wa') || q.includes('bug whatsapp')) {
+                return buatHtmlBugWa();
+            }
+
+            // Fungsi Python
+            if ((q.includes('fungsi') || q.includes('function')) && q.includes('python')) {
+                return 'Fungsi Python sederhana:\n\n<pre>def halo(nama):\n    print(f"Halo, {nama}!")\n\nhalo("Dunia")</pre>\n\nPenjelasan: def mendefinisikan fungsi, nama adalah parameter, print menampilkan output, f-string menyisipkan variabel ke string.'
+            }
+
+            // Fungsi JS
+            if ((q.includes('fungsi') || q.includes('function')) && (q.includes('javascript') || q.includes('js'))) {
+                return 'Fungsi JavaScript sederhana:\n\n<pre>function halo(nama) {\n    console.log("Halo, " + nama + "!");\n}\n\nhalo("Dunia");</pre>\n\nPenjelasan: function mendefinisikan fungsi, console.log menampilkan output, + menggabungkan string.'
+            }
+
+            // Prima Python
+            if (q.includes('prima') && q.includes('python')) {
+                return 'Cek bilangan prima (Python):\n\n<pre>def is_prime(n):\n    if n &lt; 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nprint(is_prime(7))   # True\nprint(is_prime(10))  # False</pre>\n\nKompleksitas O(√n) — efisien untuk angka besar.'
+            }
+
+            // Prima JS
+            if (q.includes('prima') && (q.includes('javascript') || q.includes('js'))) {
+                return 'Cek bilangan prima (JavaScript):\n\n<pre>function isPrime(n) {\n    if (n &lt; 2) return false;\n    for (let i = 2; i &lt;= Math.sqrt(n); i++) {\n        if (n % i === 0) return false;\n    }\n    return true;\n}\n\nconsole.log(isPrime(7));   // true\nconsole.log(isPrime(10));  // false</pre>'
+            }
+
+            // HTML dasar
+            if (q.includes('html') && (q.includes('buat') || q.includes('contoh') || q.includes('struktur'))) {
+                return 'Struktur HTML dasar:\n\n<pre>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Halaman&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;Halo, Dunia!&lt;/h1&gt;\n    &lt;p&gt;Paragraf.&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>'
+            }
+
+            // CSS dasar
+            if (q.includes('css') && (q.includes('buat') || q.includes('contoh'))) {
+                return 'Contoh CSS dasar:\n\n<pre>body {\n    background: #0f0f1a;\n    color: #e0e0e0;\n    font-family: sans-serif;\n}\nh1 { color: #00d4ff; }</pre>'
+            }
+
+            // Loop
+            if (q.includes('loop') || q.includes('perulangan')) {
+                return 'Contoh loop:\n\nPython:\n<pre>for i in range(5):\n    print(i)</pre>\nJavaScript:\n<pre>for (let i = 0; i &lt; 5; i++) {\n    console.log(i);\n}</pre>'
+            }
+
+            // Array
+            if (q.includes('array') || q.includes('list')) {
+                return 'Contoh array/list:\n\nPython:\n<pre>buah = ["apel", "jeruk"]\nbuah.append("mangga")\nfor b in buah:\n    print(b)</pre>\nJavaScript:\n<pre>const buah = ["apel", "jeruk"];\nbuah.push("mangga");\nbuah.forEach(b => console.log(b));</pre>'
+            }
+
+            return null;
+        }
+
+        // ====== CARI JAWABAN ======
+        function cariJawaban(pertanyaan) {
+            const q = pertanyaan.toLowerCase().trim();
+
+            // Matematika
+            const mathMatch = q.match(/^(\d+(\.\d+)?)\s*([\+\-\*\/])\s*(\d+(\.\d+)?)$/);
+            if (mathMatch) {
+                const a = parseFloat(mathMatch[1]);
+                const op = mathMatch[3];
+                const b = parseFloat(mathMatch[4]);
+                let hasil;
+                if (op === '+') hasil = a + b;
+                if (op === '-') hasil = a - b;
+                if (op === '*') hasil = a * b;
+                if (op === '/') hasil = b !== 0 ? a / b : 'Tidak bisa dibagi nol';
+                return `Hasil: ${a} ${op} ${b} = ${hasil}`;
+            }
+
+            // Kode dulu
+            const kode = buatKode(pertanyaan);
+            if (kode) return kode;
+
+            // Knowledge
+            for (const item of knowledge) {
+                for (const kw of item.keywords) {
+                    if (q.includes(kw)) {
+                        return typeof item.answer === 'function' ? item.answer() : item.answer;
+                    }
+                }
+            }
+
+            // Fallback
+            return 'Maaf, saya belum tahu jawaban spesifik untuk itu. Coba tanya:\n• "html rat" — bikin HTML acak\n• "html bug wa" — bikin HTML bug WA\n• "buatkan fungsi python"\n• "jelaskan AI"\n• "2 + 3"';
+        }
+
+        // ====== TAMBAH PESAN ======
+        function tambahPesan(teks, pengirim) {
+            const div = document.createElement('div');
+            div.className = 'msg ' + (pengirim === 'user' ? 'user' : '');
+
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'avatar';
+            avatarDiv.textContent = pengirim === 'user' ? 'U' : 'W';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'name';
+            nameDiv.textContent = pengirim === 'user' ? 'Kamu' : 'Wromautra AI';
+            bubble.appendChild(nameDiv);
+
+            const content = document.createElement('div');
+            if (teks.includes('<pre>')) {
+                content.innerHTML = teks;
+            } else {
+                content.textContent = teks;
+            }
+            bubble.appendChild(content);
+
+            div.appendChild(avatarDiv);
+            div.appendChild(bubble);
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // ====== KIRIM ======
+        function kirimPesan() {
+            const teks = input.value.trim();
+            if (!teks) return;
+
+            tambahPesan(teks, 'user');
+            input.value = '';
+            input.focus();
+
+            setTimeout(() => {
+                const jawaban = cariJawaban(teks);
+                tambahPesan(jawaban, 'ai');
+            }, 400);
+        }
+
+        kirimBtn.addEventListener('click', kirimPesan);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') kirimPesan();
+        });
+    </script>
+
 </body>
 </html>
